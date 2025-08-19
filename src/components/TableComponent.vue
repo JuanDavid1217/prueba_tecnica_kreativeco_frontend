@@ -23,7 +23,7 @@
 
 <script>
     import {isAuth} from '@/services/generalService'
-
+    
     export default {
         name: 'TableComponent',
         props:{
@@ -42,7 +42,10 @@
         },
         methods: {
             isAuth
-        }
+        },
+        emits: [
+            'remove'
+        ]
     }
 </script>
 

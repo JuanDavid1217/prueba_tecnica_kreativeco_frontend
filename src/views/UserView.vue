@@ -29,13 +29,26 @@
       get,
       deleteRecord,
       isAuth,
+      manageResponseError(response){
+        switch(response?.status){
+          case 401:
+            localStorage.clear()
+            this.$router.push('/login')
+            break
+          case 403:
+            window.alert('Permisos insuficientes')
+            break
+        }
+      },
       async getData(){
         const token = localStorage.getItem('token')??''
         const response = await get('/users', token)
         if (response?.status==200 && response?.data && Array.isArray(response.data)) {
           this.data = response.data
+          this.role = localStorage.getItem('role')??''
+        }else{
+          this.manageResponseError(response)    
         }
-        this.role = localStorage.getItem('role')??''
       },
       async deleteUser(id){
         const flag = window.confirm(`¿Estás seguro de eliminar el usuario con id: ${id}`)
@@ -44,8 +57,10 @@
           const response = await deleteRecord(`/users/${id}`, token)
           if (response?.status==204) {
             window.alert('Usuario eliminado exitosamente.')
+            await this.getData()
+          }else{
+            this.manageResponseError(response)
           }
-          await this.getData()
         }
       }
     },

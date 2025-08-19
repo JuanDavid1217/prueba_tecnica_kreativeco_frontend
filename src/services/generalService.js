@@ -45,8 +45,8 @@ export const get = async (endpoint, token=null) => {
       return response
   }catch(error){
       handleError(error)
+      return error
   }
-  return null
 }
 
 export const post = async (endpoint, body, token=null) => {
@@ -55,8 +55,8 @@ export const post = async (endpoint, body, token=null) => {
       return response
   }catch(error){
       handleError(error)
+      return error
   }
-  return null
 }
 
 export const put = async (endpoint, body, token=null) => {
@@ -65,8 +65,8 @@ export const put = async (endpoint, body, token=null) => {
       return response
   }catch(error){
       handleError(error)
+      return error
   }
-  return null
 }
 
 export const deleteRecord = async (endpoint, token=null) =>{
@@ -75,6 +75,6 @@ export const deleteRecord = async (endpoint, token=null) =>{
       return response
   }catch(error){
       handleError(error)
+      return error
   }
-  return null
 }
