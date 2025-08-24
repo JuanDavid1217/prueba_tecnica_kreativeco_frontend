@@ -3,8 +3,8 @@
     <section>
       <form @submit.prevent="handleLogin">
         <div class='title'>Inicio de sesion</div>
-        <input v-model='email' placeholder='email' required/>
-        <input v-model='password' type='password' placeholder='contraseña' required/>
+        <input v-model.trim='email' placeholder='email' required/>
+        <input v-model.trim='password' type='password' placeholder='contraseña' required/>
         <button type='submit'>Entrar</button>
       </form>
     </section>

@@ -2,44 +2,36 @@
   <div class="container">
     <div class="area">
       <h1>Usuarios</h1>
-      <TableComponent :columnNames="columnNames" :data="data" :role="role" @remove="deleteUser"/>
-      <button v-if="isAuth(role, 3)">Nuevo</button>
+      <TableComponent :columnNames="columnNames" :data="data" :role="role" @remove="deleteUser" @open="openModal"/>
+      <button v-if="isAuth(role, 3)" @click="openModal(0)" class="create-button">Nuevo</button>
     </div>
+    <UserFormComponent :active="isModalActive" :option="modalOption" :user="user" @close="closeModal" @new="createUser" @update="updateUser"/>
   </div>
 </template>
 
 <script>
   import TableComponent from '@/components/TableComponent'
-  import {isAuth, get, deleteRecord} from '@/services/generalService'
+  import UserFormComponent from '@/components/UserFormComponent'
+  import {isAuth, get, post, put, deleteRecord, navigationError} from '@/services/generalService'
 
   export default {
-
     name: 'UserView',
     data() {
       return {
         columnNames: ['Id', 'Nombre', 'Apellido', 'Email', 'Rol'],
         data: [],
-        role: ''
+        role: '',
+        isModalActive: false,
+        modalOption: 0,
+        user: {
+        }
       }
     },
     async mounted () {
       await this.getData()
     },
     methods: {
-      get,
-      deleteRecord,
       isAuth,
-      manageResponseError(response){
-        switch(response?.status){
-          case 401:
-            localStorage.clear()
-            this.$router.push('/login')
-            break
-          case 403:
-            window.alert('Permisos insuficientes')
-            break
-        }
-      },
       async getData(){
         const token = localStorage.getItem('token')??''
         const response = await get('/users', token)
@@ -47,7 +39,7 @@
           this.data = response.data
           this.role = localStorage.getItem('role')??''
         }else{
-          this.manageResponseError(response)    
+          navigationError(response, this.$router)
         }
       },
       async deleteUser(id){
@@ -59,13 +51,48 @@
             window.alert('Usuario eliminado exitosamente.')
             await this.getData()
           }else{
-            this.manageResponseError(response)
+            navigationError(response, this.$router)
           }
+        }
+      },
+      async updateUser(id, newUser){
+        const token = localStorage.getItem('token')??''
+        const response = await put(`/users/${id}`, newUser, token)
+        if (response?.status==204) {
+          window.alert('Usuario actualizado exitosamente.')
+          this.closeModal()
+          await this.getData()
+        }else{
+          navigationError(response, this.$router)
+        }
+      },
+      async createUser(newUser){
+        const token = localStorage.getItem('token')??''
+        const response = await post('/users', newUser, token)
+        if (response?.status==201) {
+          window.alert('Usuario creado exitosamente.')
+          this.closeModal()
+          await this.getData()
+        }else{
+          navigationError(response, this.$router)
+        }
+      },
+      openModal(option, user){
+        if (!this.isModalActive) {
+          this.modalOption=option
+          this.user=user
+          this.isModalActive = true
+        }
+      },
+      closeModal(){
+        if (this.isModalActive) {
+          this.isModalActive = false
         }
       }
     },
     components:{
-      TableComponent
+      TableComponent,
+      UserFormComponent
     }
   }
 </script>
@@ -93,12 +120,7 @@
     border:none;
     border-radius: 5px;
     color: white;
-    background-color: #34eb4c;
     padding: 10px;
-  }
-
-  button:hover {
-    background-color: #08c721;
   }
 
 </style>

@@ -1,28 +1,44 @@
 import axios from 'axios';
+import {ref} from 'vue'
+
+export const currentPage = ref(0)
 
 export const url = 'http://localhost:8080';
 
 export const handleError = (error) => {
-  let errorMessage = '';
   if (error && error.error instanceof ErrorEvent) {
-    errorMessage = error.error.message;
+    window.alert(error.error.message);
   } else {
-    errorMessage = 'No se ha establecido conexión con el servidor.'
-    if (error.code!='ERR_NETWORK'){
-      errorMessage = error?.response?.data?.detail
+    if (error.code=='ERR_NETWORK'){
+      window.alert('No se ha establecido conexión con el servidor.')
+    }else{
+      window.alert(error?.response?.data?.detail)
     }
   }
-  window.alert(errorMessage);
 };
 
-export const isAuth = (role, requiredLevel) => {
-  const roles = {
-    'BASICO': 1,
-    'MEDIO': 2,
-    'MEDIO ALTO': 3,
-    'ALTO MEDIO': 4,
-    'ALTO': 5
+export const navigationError = (error, router) => {
+  switch(error?.status){
+    case 401:
+      localStorage.clear()
+      router.push('/login')
+      break
   }
+}
+
+const roles = {
+  'BASICO': 1,
+  'MEDIO': 2,
+  'MEDIO ALTO': 3,
+  'ALTO MEDIO': 4,
+  'ALTO': 5
+}
+
+export const getRoles = () => {
+  return Object.keys(roles)
+}
+
+export const isAuth = (role, requiredLevel) => {
   role = role.toUpperCase()
   const level = roles[role]??0
   return level >= requiredLevel

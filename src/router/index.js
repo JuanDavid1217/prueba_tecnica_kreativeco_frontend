@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import MenuView from '../views/MenuView.vue'
-import {isAuth} from '../services/generalService.js'
+import {isAuth, currentPage} from '../services/generalService.js'
 
 const routes = [
   {
@@ -19,19 +19,19 @@ const routes = [
         path: '/home',
         name: 'home',
         component: () => import('../views/HomeView.vue'),
-        meta: {requresAuth:true}
+        meta: {requresAuth:true, page: 1}
       },
       {
         path: '/users',
         name: 'users',
         component: () => import('../views/UserView.vue'),
-        meta: {requiresAuth:true, requiredLevel:2}
+        meta: {requiresAuth:true, requiredLevel:2, page: 2}
       },
       {
         path: '/publications',
         name: 'publications',
         component: () => import('../views/PublicationView.vue'),
-        meta: {requiresAuth:true, requiredLevel:2}
+        meta: {requiresAuth:true, requiredLevel:2, page: 3}
       }
     ]
   },
@@ -49,6 +49,10 @@ const router = createRouter({
 
 router.beforeEach((to, _, next) => {
   const token = localStorage.getItem('token')
+
+  if (to.meta?.page) {
+    currentPage.value=to.meta?.page
+  }
 
   if (to.path=='/login' && token != null){
     return next('/home')

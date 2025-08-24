@@ -12,8 +12,8 @@
                     {{value}}
                 </td>
                 <td v-if="isAuth(role, 4)" class="options">
-                    <button v-if="isAuth(role, 4)" class="button-update">Actualizar</button>
-                    <button v-if="isAuth(role, 5)" @click="$emit('remove', item.id)" class="button-delete">Eliminar</button>
+                    <button v-if="isAuth(role, 4)" class="update-button" @click="$emit('open', 1, item)">Actualizar</button>
+                    <button v-if="isAuth(role, 5)" @click="$emit('remove', item.id)" class="cancel-button">Eliminar</button>
                 </td>
             </tr>
         </tbody>
@@ -44,7 +44,8 @@
             isAuth
         },
         emits: [
-            'remove'
+            'remove',
+            'open'
         ]
     }
 </script>
@@ -83,22 +84,6 @@
         border:none;
         border-radius: 5px;
         color: white;
-    }
-
-    .button-update {
-        background-color: #c403ff;
-    }
-
-    .button-update:hover{
-        background-color: #b002e6;
-    }
-
-    .button-delete {
-        background-color: #fc0808;
-    }
-
-    .button-delete:hover {
-        background-color: #f00202;    
     }
 
 </style>

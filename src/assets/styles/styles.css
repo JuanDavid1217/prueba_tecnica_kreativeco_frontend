@@ -8,3 +8,27 @@
 .container {
     min-height: 100vh;
 }
+
+.create-button {
+    background-color: #34eb4c;
+}
+
+.create-button:hover {
+    background-color: #08c721;
+}
+
+.update-button {
+    background-color: #c403ff;
+}
+
+.update-button:hover {
+    background-color: #b002e6;
+}
+
+.cancel-button {
+    background-color: #fc0808;
+}
+
+.cancel-button:hover {
+    background-color: #f00202;
+}

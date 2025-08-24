@@ -2,16 +2,17 @@
   <div class="menu">
     <section>
       <h1>{{name}}</h1>
+      <br>
       <div class="role">Rol: {{role}}</div>
     </section>
     <section class="options">
-      <div v-if="isAuth(role, 1)" @click="this.$router.push('/home')" class="option">
+      <div v-if="isAuth(role, 1)" @click="this.$router.push('/home')" :class="currentPage==1 ? 'selected-option' : 'option'">
         Inicio
       </div>
-      <div v-if="isAuth(role, 2)" @click="this.$router.push('/users')" class="option">
+      <div v-if="isAuth(role, 2)" @click="this.$router.push('/users')" :class="currentPage==2 ? 'selected-option' : 'option'">
         Usuarios
       </div>
-      <div v-if="isAuth(role, 2)" @click="this.$router.push('/publications')" class="option">
+      <div v-if="isAuth(role, 2)" @click="this.$router.push('/publications')" :class="currentPage==3 ? 'selected-option' : 'option'">
         Publicaciones
       </div>
     </section>
@@ -36,6 +37,10 @@
       name: {
         type: String,
         required: true
+      },
+      currentPage: {
+        type: Number,
+        reuired: true
       }
     },
     methods: {
@@ -81,12 +86,16 @@
     width: 100%;
   }
 
-  .option {
+  .option, .selected-option {
     padding: 5% 10%;
   }
 
   .option:hover {
-    text-decoration: underline;
+    background-color: #2099d8;
+  }
+
+  .selected-option {
+    background-color: #2099d8;
   }
 
 </style>

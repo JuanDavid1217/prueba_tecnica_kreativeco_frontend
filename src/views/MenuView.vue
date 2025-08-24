@@ -2,7 +2,7 @@
   <div class='container'>
     <div class='principal'>
       <section class="sidebar">
-        <BarComponent :role="role" :name="name"/>
+        <BarComponent :role="role" :name="name" :currentPage="currentPage.value"/>
       </section>
       <section class="content">
         <router-view/>
@@ -29,6 +29,7 @@
 
 <script>
   import BarComponent from '@/components/BarComponent.vue'
+  import {currentPage} from '@/services/generalService'
 
   export default {
     name: 'MenuView',
@@ -41,6 +42,11 @@
     mounted() {
       this.role=localStorage.getItem('role')??''
       this.name=localStorage.getItem('name')??''
+    },
+    computed: {
+      currentPage(){
+        return currentPage
+      }
     },
     components: {
       BarComponent

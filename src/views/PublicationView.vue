@@ -2,44 +2,37 @@
   <div class="container">
     <div class="area">
       <h1>Publicaciones</h1>
-      <TableComponent :columnNames="columnNames" :data="data" :role="role" @remove="deletePublication"/>
-      <button v-if="isAuth(role, 3)">Nuevo</button>
+      <TableComponent :columnNames="columnNames" :data="data" :role="role" @remove="deletePublication" @open="openModal"/>
+      <button v-if="isAuth(role, 3)" @click="openModal(0)" class="create-button">Nuevo</button>
     </div>
+    <PublicationFormComponent :active="isModalActive" :option="modalOption" :publication="publication" @close="closeModal" @new="createPublication" @update="updatePublication"/>
   </div>
 </template>
 
 <script>
   import TableComponent from '@/components/TableComponent'
-  import {isAuth, get, deleteRecord} from '@/services/generalService'
+  import PublicationFormComponent from '@/components/PublicationFormComponent'
+  import {isAuth, get, post, put, deleteRecord, navigationError} from '@/services/generalService'
 
   export default {
 
     name: 'PublicationView',
     data() {
       return {
-        columnNames: ['Id', 'Title', 'Description', 'Creation Date', 'User', 'Rol'],
+        columnNames: ['Id', 'Titulo', 'Descripción', 'Fecha de Creación', 'Usuario', 'Rol'],
         data: [],
-        role: ''
+        role: '',
+        isModalActive: false,
+        modalOption: 0,
+        publication: {
+        }
       }
     },
     async mounted () {
       await this.getData()
     },
     methods: {
-      get,
-      deleteRecord,
       isAuth,
-      manageResponseError(response){
-        switch(response?.status){
-          case 401:
-            localStorage.clear()
-            this.$router.push('/login')
-            break
-          case 403:
-            window.alert('Permisos insuficientes')
-            break
-        }
-      },
       async getData(){
         const token = localStorage.getItem('token')??''
         const response = await get('/publications', token)
@@ -47,7 +40,7 @@
           this.data = response.data
           this.role = localStorage.getItem('role')??''
         }else{
-          this.manageResponseError(response)
+          navigationError(response, this.$router)
         }
       },
       async deletePublication(id){
@@ -59,13 +52,48 @@
             window.alert('Publicacion eliminada exitosamente.')
             await this.getData()
           }else{
-            this.manageResponseError(response)
+            navigationError(response, this.$router)
           }
+        }
+      },
+      async updatePublication(id, newPublication){
+        const token = localStorage.getItem('token')??''
+        const response = await put(`/publications/${id}`, newPublication, token)
+        if (response?.status==204) {
+          window.alert('Publicación actualizada exitosamente.')
+          this.closeModal()
+          await this.getData()
+        }else{
+          navigationError(response, this.$router)
+        }
+      },
+      async createPublication(newPublication){
+        const token = localStorage.getItem('token')??''
+        const response = await post('/publications', newPublication, token)
+        if (response?.status==201) {
+          window.alert('Publicacion creada exitosamente.')
+          this.closeModal()
+          await this.getData()
+        }else{
+          navigationError(response, this.$router)
+        }
+      },
+      openModal(option, publication){
+        if (!this.isModalActive) {
+          this.modalOption=option
+          this.publication = publication
+          this.isModalActive = true
+        }
+      },
+      closeModal(){
+        if (this.isModalActive) {
+          this.isModalActive = false
         }
       }
     },
     components:{
-      TableComponent
+      TableComponent,
+      PublicationFormComponent
     }
   }
 </script>
@@ -93,12 +121,7 @@
     border:none;
     border-radius: 5px;
     color: white;
-    background-color: #34eb4c;
     padding: 10px;
-  }
-
-  button:hover {
-    background-color: #08c721;
   }
 
 </style>

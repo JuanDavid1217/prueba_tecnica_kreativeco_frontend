@@ -10,6 +10,7 @@
   import WelcomeComponent from '@/components/WelcomeComponent'
 
   export default {
+    name: 'HomeView',
     components: {
       WelcomeComponent
     }
